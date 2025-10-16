@@ -20,14 +20,14 @@ export default function DataManagementView({ userRole }: DataManagementViewProps
   const [loading, setLoading] = useState(false);
 
   const dataTypes = [
-    { key: 'sku', label: 'SKU Master Data', api: api.getSKUMaster },
-    { key: 'warehouse', label: 'Warehouse Master Data', api: api.getWarehouseMaster },
-    { key: 'inventory', label: 'Current Inventory', api: api.getCurrentInventory },
-    { key: 'demand', label: 'Demand Forecast', api: api.getDemandForecast },
-    { key: 'transport', label: 'Transport Cost', api: api.getTransportCost },
-    { key: 'holding', label: 'Holding Cost', api: api.getHoldingCost },
-    { key: 'shortage', label: 'Shortage Cost', api: api.getShortageCost },
-    { key: 'capacity', label: 'Warehouse Capacity', api: api.getWarehouseCapacity },
+    { key: 'sku', label: 'SKU Master Data', api: () => api.getSKUMaster() },
+    { key: 'warehouse', label: 'Warehouse Master Data', api: () => api.getWarehouseMaster() },
+    { key: 'inventory', label: 'Current Inventory', api: () => api.getCurrentInventory() },
+    { key: 'demand', label: 'Demand Forecast', api: () => api.getDemandForecast() },
+    { key: 'transport', label: 'Transport Cost', api: () => api.getTransportCost() },
+    { key: 'holding', label: 'Holding Cost', api: () => api.getHoldingCost() },
+    { key: 'shortage', label: 'Shortage Cost', api: () => api.getShortageCost() },
+    { key: 'capacity', label: 'Warehouse Capacity', api: () => api.getWarehouseCapacity() },
   ];
 
   const loadData = async (type: string, apiCall: () => Promise<any>) => {

@@ -91,23 +91,23 @@ class InMemoryDatabase:
             self.warehouse_master[wh.warehouse_code] = wh
         
         inventories = [
-            ("SKU001", "W01", 100),
-            ("SKU001", "W02", 20),
-            ("SKU001", "W03", 5),
-            ("SKU002", "W01", 150),
-            ("SKU002", "W02", 80),
-            ("SKU002", "W03", 60),
-            ("SKU003", "W01", 50),
-            ("SKU003", "W02", 50),
-            ("SKU003", "W03", 50),
-            ("SKU004", "W01", 200),
-            ("SKU004", "W02", 10),
-            ("SKU004", "W03", 0),
-            ("SKU005", "W01", 30),
-            ("SKU005", "W02", 30),
-            ("SKU005", "W03", 30),
-            ("SKU006", "W01", 80),
-            ("SKU006", "W02", 20),
+            ("SKU001", "W01", 500),
+            ("SKU001", "W02", 50),
+            ("SKU001", "W03", 200),
+            ("SKU002", "W01", 400),
+            ("SKU002", "W02", 800),
+            ("SKU002", "W03", 100),
+            ("SKU003", "W01", 300),
+            ("SKU003", "W02", 100),
+            ("SKU003", "W03", 600),
+            ("SKU004", "W01", 1000),
+            ("SKU004", "W02", 800),
+            ("SKU004", "W03", 900),
+            ("SKU005", "W01", 200),
+            ("SKU005", "W02", 180),
+            ("SKU005", "W03", 150),
+            ("SKU006", "W01", 100),
+            ("SKU006", "W02", 150),
             ("SKU006", "W03", 100),
         ]
         for sku, wh, qty in inventories:
@@ -118,24 +118,24 @@ class InMemoryDatabase:
             )
         
         demands = [
-            ("SKU001", "W01", 80),
-            ("SKU001", "W02", 50),
-            ("SKU001", "W03", 60),
-            ("SKU002", "W01", 100),
-            ("SKU002", "W02", 70),
-            ("SKU002", "W03", 50),
-            ("SKU003", "W01", 40),
-            ("SKU003", "W02", 45),
-            ("SKU003", "W03", 55),
-            ("SKU004", "W01", 150),
-            ("SKU004", "W02", 80),
-            ("SKU004", "W03", 70),
-            ("SKU005", "W01", 25),
-            ("SKU005", "W02", 35),
-            ("SKU005", "W03", 30),
-            ("SKU006", "W01", 60),
-            ("SKU006", "W02", 40),
-            ("SKU006", "W03", 80),
+            ("SKU001", "W01", 300),
+            ("SKU001", "W02", 250),
+            ("SKU001", "W03", 200),
+            ("SKU002", "W01", 400),
+            ("SKU002", "W02", 300),
+            ("SKU002", "W03", 350),
+            ("SKU003", "W01", 280),
+            ("SKU003", "W02", 320),
+            ("SKU003", "W03", 250),
+            ("SKU004", "W01", 800),
+            ("SKU004", "W02", 700),
+            ("SKU004", "W03", 750),
+            ("SKU005", "W01", 200),
+            ("SKU005", "W02", 180),
+            ("SKU005", "W03", 150),
+            ("SKU006", "W01", 100),
+            ("SKU006", "W02", 80),
+            ("SKU006", "W03", 60),
         ]
         for sku, wh, demand in demands:
             self.demand_forecast[(sku, wh)] = DemandForecast(
@@ -146,12 +146,12 @@ class InMemoryDatabase:
             )
         
         transport_costs = [
-            ("W01", "W02", 2.0),
-            ("W01", "W03", 3.5),
-            ("W02", "W01", 2.0),
-            ("W02", "W03", 2.5),
-            ("W03", "W01", 3.5),
-            ("W03", "W02", 2.5),
+            ("W01", "W02", 5.0),
+            ("W01", "W03", 8.0),
+            ("W02", "W01", 5.0),
+            ("W02", "W03", 6.0),
+            ("W03", "W01", 8.0),
+            ("W03", "W02", 6.0),
         ]
         for from_wh, to_wh, cost in transport_costs:
             self.transport_cost[(from_wh, to_wh)] = TransportCost(
@@ -160,23 +160,32 @@ class InMemoryDatabase:
                 unit_transport_cost=cost
             )
         
+        holding_costs_data = {
+            "SKU001": 0.5, "SKU002": 0.1, "SKU003": 0.3,
+            "SKU004": 0.15, "SKU005": 1.0, "SKU006": 0.8
+        }
+        shortage_costs_data = {
+            "SKU001": 20.0, "SKU002": 5.0, "SKU003": 15.0,
+            "SKU004": 3.0, "SKU005": 30.0, "SKU006": 50.0
+        }
+        
         for sku in self.sku_master:
             for wh in self.warehouse_master:
                 self.holding_cost[(sku, wh)] = HoldingCost(
                     sku_code=sku,
                     warehouse_code=wh,
-                    unit_holding_cost=0.1
+                    unit_holding_cost=holding_costs_data.get(sku, 0.1)
                 )
                 self.shortage_cost[(sku, wh)] = ShortageCost(
                     sku_code=sku,
                     warehouse_code=wh,
-                    unit_shortage_cost=1.0
+                    unit_shortage_cost=shortage_costs_data.get(sku, 1.0)
                 )
         
         capacities = [
-            ("W01", 1000),
-            ("W02", 500),
-            ("W03", 600),
+            ("W01", 3000),
+            ("W02", 2500),
+            ("W03", 2800),
         ]
         for wh, cap in capacities:
             self.warehouse_capacity[wh] = WarehouseCapacity(

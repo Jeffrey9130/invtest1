@@ -88,8 +88,9 @@ def calculate_milp_solution(scenario: ParameterScenario, history_id: int) -> Dic
             inflow = solver.Sum([transfer_qty[(s, i, w)] for i in warehouses if i != w])
             outflow = solver.Sum([transfer_qty[(s, w, j)] for j in warehouses if j != w])
             
-            solver.Add(ending_inventory[(s, w)] == 
-                      current_qty + inflow - outflow - demand + shortage_qty[(s, w)])
+            # So: ending_inv = current + inflow - outflow - (demand - shortage)
+            solver.Add(ending_inventory[(s, w)] + demand == 
+                      current_qty + inflow - outflow + shortage_qty[(s, w)])
     
     for s in skus:
         for w in warehouses:
@@ -104,12 +105,13 @@ def calculate_milp_solution(scenario: ParameterScenario, history_id: int) -> Dic
         if capacity_item:
             solver.Add(solver.Sum([ending_inventory[(s, w)] for s in skus]) <= capacity_item.max_capacity)
     
-    for s in skus:
-        for i in warehouses:
-            for j in warehouses:
-                if i != j:
-                    solver.Add(transfer_qty[(s, i, j)] >= scenario.min_transfer_quantity * is_transfer[(s, i, j)])
-                    solver.Add(transfer_qty[(s, i, j)] <= BIG_M * is_transfer[(s, i, j)])
+    if scenario.min_transfer_quantity and scenario.min_transfer_quantity > 0:
+        for s in skus:
+            for i in warehouses:
+                for j in warehouses:
+                    if i != j:
+                        solver.Add(transfer_qty[(s, i, j)] >= scenario.min_transfer_quantity * is_transfer[(s, i, j)])
+                        solver.Add(transfer_qty[(s, i, j)] <= BIG_M * is_transfer[(s, i, j)])
     
     lp_file, mps_file = save_model_files(solver, history_id)
     
